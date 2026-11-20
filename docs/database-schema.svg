@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="580" viewBox="0 0 1110 580" font-family="Segoe UI, Arial, sans-serif" fill="#18343B">
+<title>Модель данных FixIT</title>
+<rect width="1110" height="580" fill="#F2F6F7"/>
+<text x="20" y="35" font-size="25" font-weight="bold">FixIT · Модель данных</text>
+<text x="20" y="61" font-size="14">PK — первичный ключ · FK — внешний ключ · 1 / N — один ко многим</text>
+<g fill="none" stroke="#617C84" stroke-width="2">
+<path d="M260 154H290"/><path d="M530 154H560"/><path d="M800 154H830"/>
+<path d="M530 380H545V252H560"/><path d="M800 277H815V410H830"/>
+<path d="M800 445H830"/>
+</g>
+<g transform="translate(20 90)">
+<rect width="240" height="124" rx="10" fill="white" stroke="#CADBDF"/>
+<rect x="10" y="10" width="220" height="27" rx="5" fill="#DDF2EB"/>
+<text x="17" y="29" font-size="15" font-weight="bold">Customers</text>
+<text x="14" y="57" font-size="12">PK CustomerId · int</text>
+<text x="14" y="81" font-size="12">FullName · nvarchar(150)</text>
+<text x="14" y="105" font-size="12">Phone · nvarchar(30)</text></g>
+<g transform="translate(290 90)">
+<rect width="240" height="148" rx="10" fill="white" stroke="#CADBDF"/>
+<rect x="10" y="10" width="220" height="27" rx="5" fill="#DDF2EB"/>
+<text x="17" y="29" font-size="15" font-weight="bold">Devices</text>
+<text x="14" y="57" font-size="12">PK DeviceId · int</text>
+<text x="14" y="81" font-size="12">FK CustomerId → Customers</text>
+<text x="14" y="105" font-size="12">Model · nvarchar(150)</text>
+<text x="14" y="129" font-size="12">SerialNumber · nvarchar(100)</text></g>
+<g transform="translate(290 330)">
+<rect width="240" height="100" rx="10" fill="white" stroke="#CADBDF"/>
+<rect x="10" y="10" width="220" height="27" rx="5" fill="#DDF2EB"/>
+<text x="17" y="29" font-size="15" font-weight="bold">Technicians</text>
+<text x="14" y="57" font-size="12">PK TechnicianId · int</text>
+<text x="14" y="81" font-size="12">FullName · nvarchar(150)</text></g>
+<g transform="translate(560 90)">
+<rect width="240" height="196" rx="10" fill="white" stroke="#CADBDF"/>
+<rect x="10" y="10" width="220" height="27" rx="5" fill="#DDF2EB"/>
+<text x="17" y="29" font-size="15" font-weight="bold">Requests</text>
+<text x="14" y="57" font-size="12">PK RequestId · int</text>
+<text x="14" y="81" font-size="12">FK DeviceId → Devices</text>
+<text x="14" y="105" font-size="12">FK TechnicianId → Technicians</text>
+<text x="14" y="129" font-size="12">Problem · Diagnosis</text>
+<text x="14" y="153" font-size="12">Status · CreatedAt · ClosedAt</text>
+<text x="14" y="177" font-size="12">Total · IsArchived · Version</text></g>
+<g transform="translate(830 90)">
+<rect width="240" height="124" rx="10" fill="white" stroke="#CADBDF"/>
+<rect x="10" y="10" width="220" height="27" rx="5" fill="#DDF2EB"/>
+<text x="17" y="29" font-size="15" font-weight="bold">RequestStatusHistory</text>
+<text x="14" y="57" font-size="12">PK HistoryId · int</text>
+<text x="14" y="81" font-size="12">FK RequestId → Requests</text>
+<text x="14" y="105" font-size="12">Status · ChangedAt</text></g>
+<g transform="translate(560 385)">
+<rect width="240" height="124" rx="10" fill="white" stroke="#CADBDF"/>
+<rect x="10" y="10" width="220" height="27" rx="5" fill="#DDF2EB"/>
+<text x="17" y="29" font-size="15" font-weight="bold">Services</text>
+<text x="14" y="57" font-size="12">PK ServiceId · int</text>
+<text x="14" y="81" font-size="12">Name · nvarchar(150)</text>
+<text x="14" y="105" font-size="12">Price · decimal(12,2)</text></g>
+<g transform="translate(830 385)">
+<rect width="240" height="148" rx="10" fill="white" stroke="#CADBDF"/>
+<rect x="10" y="10" width="220" height="27" rx="5" fill="#DDF2EB"/>
+<text x="17" y="29" font-size="15" font-weight="bold">RequestServices</text>
+<text x="14" y="57" font-size="12">PK, FK RequestId → Requests</text>
+<text x="14" y="81" font-size="12">PK, FK ServiceId → Services</text>
+<text x="14" y="105" font-size="12">Quantity · smallint</text>
+<text x="14" y="129" font-size="12">UnitPrice · decimal(12,2)</text></g>
+<g font-size="11" font-weight="bold" text-anchor="middle">
+<text x="268" y="148">1</text><text x="282" y="148">N</text>
+<text x="538" y="148">1</text><text x="552" y="148">N</text>
+<text x="808" y="148">1</text><text x="822" y="148">N</text>
+<text x="536" y="374">0..1</text><text x="552" y="246">N</text>
+<text x="808" y="271">1</text><text x="822" y="404">N</text>
+<text x="808" y="439">1</text><text x="822" y="439">N</text>
+</g></svg>
