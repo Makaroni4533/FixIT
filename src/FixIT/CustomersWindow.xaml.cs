@@ -43,6 +43,7 @@ public partial class CustomersWindow : Window
         // Получаем оба списка до изменения интерфейса, чтобы при сбое сохранить прежний выбор.
         var customers = await _database.ReadCustomersAsync();
         var devices = await _database.ReadDevicesAsync();
+        // После добавления клиента выбираем его владельцем нового устройства, иначе сохраняем прежний выбор.
         int? selectedOwner = customerId ?? OwnerInput.SelectedValue as int?;
 
         CustomersGrid.ItemsSource = customers;
@@ -158,10 +159,12 @@ public partial class CustomersWindow : Window
         {
             StatusMessage.Text = error.Message;
         }
+        // Нарушение уникального индекса означает, что такой серийный номер уже зарегистрирован.
         catch (SqlException error) when (error.Number is 2601 or 2627)
         {
             StatusMessage.Text = "Устройство с таким серийным номером уже существует.";
         }
+        // Внешние ключи не позволяют удалить запись, от которой зависят другие данные.
         catch (SqlException error) when (error.Number == 547)
         {
             StatusMessage.Text = foreignKeyMessage ??

@@ -64,6 +64,7 @@ public partial class RepairWindow : Window
                 throw new InputException("Выберите устройство и клиента.");
             var input = new RepairInput(deviceId, (TechnicianInput.SelectedItem as TechnicianChoice)?.Id,
                 ProblemInput.Text, DiagnosisInput.Text, (StateInput.SelectedItem as StatusChoice)?.Value ?? 0);
+            // Принимаем запятую и точку как разделитель дробной части стоимости.
             string amountText = AmountInput.Text.Trim().Replace(',', '.');
             if (!decimal.TryParse(amountText, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
                 CultureInfo.InvariantCulture, out decimal amount))
@@ -100,6 +101,7 @@ public partial class RepairWindow : Window
             Message.Text = "Мастер добавлен.";
             try
             {
+                // После обновления списка сразу назначаем заявке только что добавленного мастера.
                 SetTechnicians(await _database.ReadTechniciansAsync(), id);
                 MasterForm.IsExpanded = false;
             }
@@ -126,6 +128,7 @@ public partial class RepairWindow : Window
         if (busy) Message.Text = "Сохранение…";
     }
 
+    // Не даём закрыть карточку, пока выполняется сохранение и результат операции ещё неизвестен.
     private void WindowClosing(object? sender, CancelEventArgs e) => e.Cancel = _busy;
     private sealed record DeviceChoice(int Id, string Label);
     private sealed record TechnicianChoice(int? Id, string Name);

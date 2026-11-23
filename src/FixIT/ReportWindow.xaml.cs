@@ -18,6 +18,7 @@ public partial class ReportWindow : Window
         SetCurrentMonth();
     }
 
+    // Период по умолчанию начинается первого числа текущего месяца и заканчивается сегодня.
     private void SetCurrentMonth()
     {
         DateTime today = DateTime.Today;
@@ -40,6 +41,7 @@ public partial class ReportWindow : Window
         if (_loading) return;
         _loading = true;
         PeriodControls.IsEnabled = false;
+        // Убираем предыдущие результаты, чтобы их не приняли за отчёт по новому периоду при ошибке загрузки.
         CompletedText.Text = "—";
         RevenueText.Text = "—";
         ServicesGrid.ItemsSource = null;
@@ -48,6 +50,7 @@ public partial class ReportWindow : Window
 
         try
         {
+            // Явные форматы дат исключают путаницу между днём и месяцем в настройках разных компьютеров.
             string[] formats = ["d.M.yyyy","dd.MM.yyyy"];
             if (!DateTime.TryParseExact(FromInput.Text.Trim(),formats,Russian,DateTimeStyles.None,out DateTime from) ||
                 !DateTime.TryParseExact(ThroughInput.Text.Trim(),formats,Russian,DateTimeStyles.None,out DateTime through))
