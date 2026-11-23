@@ -162,7 +162,21 @@ dotnet run --project src/FixIT/FixIT.csproj
 
 ## Скриншоты
 
-После подготовки основных экранов в [screenshots/](screenshots/README.md) будут добавлены 2–4 изображения работающего приложения.
+Реестр заявок:
+
+![Заявки на ремонт](screenshots/requests.png)
+
+Приём устройства в ремонт:
+
+![Новая заявка](screenshots/new-request.png)
+
+Клиенты и устройства:
+
+![Клиенты и устройства](screenshots/customers.png)
+
+Аналитический отчёт:
+
+![Завершённые ремонты](screenshots/report.png)
 
 ## Документация и проверка
 
