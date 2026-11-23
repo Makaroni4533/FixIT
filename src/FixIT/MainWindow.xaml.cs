@@ -29,6 +29,7 @@ public partial class MainWindow : Window
     private async void WindowLoaded(object sender, RoutedEventArgs e) => await RunAsync(() => RefreshAsync());
     private async void CheckConnection(object sender, RoutedEventArgs e) => await RunAsync(() => RefreshAsync());
 
+    // События при начальной настройке и текущей загрузке пропускаем, чтобы не запускать повторные запросы.
     private async void FiltersChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || _loading) return;
@@ -141,6 +142,7 @@ public partial class MainWindow : Window
         ArchiveButton.Content = count > 1 ? $"{action} ({count})" : action;
     }
 
+    // Если сохранение уже выполнено, ошибка обновления списка не должна скрывать сообщение об успехе.
     private async Task RefreshAfterSaveAsync(string message)
     {
         try { await RefreshAsync(); ConnectionMessage.Text = message; }
@@ -160,6 +162,7 @@ public partial class MainWindow : Window
         ConnectionMessage.Text = $"Подключение установлено · Найдено заявок: {repairs.Count}";
     }
 
+    // Пока выполняется запрос, блокируем повторные действия; finally восстанавливает доступ и при ошибке.
     private async Task RunAsync(Func<Task> operation)
     {
         if (_loading) return;

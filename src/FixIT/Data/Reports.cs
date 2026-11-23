@@ -39,6 +39,7 @@ internal sealed partial class DatabaseService
             command.Parameters.Add("@from", SqlDbType.DateTime2).Value = from;
             command.Parameters.Add("@until", SqlDbType.DateTime2).Value = (object?)until ?? DBNull.Value;
 
+            // Первый результат содержит итоги по заявкам, второй — детализацию услуг без повторного подсчёта заявок.
             int completed;
             decimal revenue;
             var services = new List<ServiceRevenue>();
@@ -47,6 +48,7 @@ internal sealed partial class DatabaseService
                 await reader.ReadAsync();
                 completed = reader.GetInt32(0);
                 revenue = reader.GetDecimal(1);
+                // Переходим ко второму SELECT того же запроса: количеству и выручке по услугам.
                 await reader.NextResultAsync();
                 while (await reader.ReadAsync())
                     services.Add(new ServiceRevenue(reader.GetString(0), reader.GetInt64(1), reader.GetDecimal(2)));

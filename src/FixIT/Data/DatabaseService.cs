@@ -9,6 +9,7 @@ internal sealed partial class DatabaseService(string? connectionString = null)
     private const string DefaultConnection =
         @"Server=(localdb)\MSSQLLocalDB;Database=FixIT_2026;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5";
 
+    // Строка из переменной окружения позволяет подключить другую базу без изменения исходников.
     private async Task<SqlConnection> OpenAsync()
     {
         var connection = new SqlConnection(connectionString ??
@@ -55,6 +56,7 @@ internal sealed partial class DatabaseService(string? connectionString = null)
         return customers;
     }
 
+    // Название для выбора заявки берём из поля «Устройство» клиента; при пустом значении используем модель.
     public async Task<IReadOnlyList<Device>> ReadDevicesAsync()
     {
         await using var connection = await OpenAsync();

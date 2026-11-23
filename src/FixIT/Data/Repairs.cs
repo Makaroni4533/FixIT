@@ -73,6 +73,7 @@ internal sealed partial class DatabaseService
         return history;
     }
 
+    // original == null означает новую заявку; существующую проверяем по сохранённой версии строки.
     public async Task<int> SaveRepairAsync(Repair? original, RepairInput input, decimal? amount = null)
     {
         string problem = InputRules.Required(input.Problem, "Описание неисправности", 1000);
@@ -147,6 +148,7 @@ internal sealed partial class DatabaseService
         }
     }
 
+    // Параметры передают пользовательский ввод отдельно от SQL; отсутствующие значения записываются как NULL.
     private static void AddRepairParameters(SqlCommand command, RepairInput input, string problem, string? diagnosis)
     {
         command.Parameters.Add("@device", SqlDbType.Int).Value = input.DeviceId;
@@ -156,6 +158,7 @@ internal sealed partial class DatabaseService
         command.Parameters.Add("@status", SqlDbType.TinyInt).Value = input.Status;
     }
 
+    // Цена в строке услуги фиксируется для конкретного заказа и не зависит от последующих цен справочника.
     private static async Task SaveAgreedAmountAsync(SqlConnection connection, SqlTransaction transaction, int id, decimal amount)
     {
         await using var command = new SqlCommand("""
@@ -213,6 +216,7 @@ internal sealed partial class DatabaseService
         }
     }
 
+    // Для смены статуса в таблице используется отдельная операция с записью истории в одной транзакции.
     public async Task ChangeRepairStatusAsync(Repair original, byte status)
     {
         if (status > 2) throw new InputException("Выберите допустимый статус.");
