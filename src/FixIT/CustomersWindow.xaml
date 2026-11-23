@@ -29,9 +29,8 @@
                     <Grid>
                         <DataGrid x:Name="CustomersGrid" AutomationProperties.Name="Список клиентов">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="45"/>
                                 <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="*" MinWidth="150"/>
-                                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="160"/>
+                                <DataGridTextColumn Header="Устройство" Binding="{Binding Phone}" Width="160"/>
                             </DataGrid.Columns>
                         </DataGrid>
                         <TextBlock x:Name="NoCustomers" Text="Клиентов пока нет." Visibility="Collapsed"
@@ -42,8 +41,8 @@
                         <TextBlock Text="Новый клиент" FontSize="20" FontWeight="SemiBold"/>
                         <Label Content="ФИО *" Target="{Binding ElementName=FullNameInput}" Margin="0,14,0,0"/>
                         <TextBox x:Name="FullNameInput" MaxLength="150" AutomationProperties.Name="ФИО клиента"/>
-                        <Label Content="Телефон *" Target="{Binding ElementName=PhoneInput}" Margin="0,14,0,0"/>
-                        <TextBox x:Name="PhoneInput" MaxLength="30" AutomationProperties.Name="Телефон клиента"/>
+                        <Label Content="Устройство *" Target="{Binding ElementName=PhoneInput}" Margin="0,14,0,0"/>
+                        <TextBox x:Name="PhoneInput" MaxLength="30" AutomationProperties.Name="Устройство клиента"/>
                         <Button Content="Добавить клиента" Click="AddCustomer" Margin="0,18,0,0"
                                 Style="{StaticResource PrimaryButton}"/>
                     </StackPanel>
@@ -58,7 +57,6 @@
                     <Grid>
                         <DataGrid x:Name="DevicesGrid" AutomationProperties.Name="Список устройств">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="45"/>
                                 <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*" MinWidth="120"/>
                                 <DataGridTextColumn Header="Владелец" Binding="{Binding Owner}" Width="*" MinWidth="120"/>
                                 <DataGridTextColumn Header="Серийный номер" Binding="{Binding SerialNumber}" Width="135"/>

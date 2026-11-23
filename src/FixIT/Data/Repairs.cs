@@ -9,7 +9,7 @@ internal sealed partial class DatabaseService
     {
         await using var connection = await OpenAsync();
         await using var command = new SqlCommand("""
-            SELECT r.RequestId, r.DeviceId, d.Model, c.FullName, r.TechnicianId, t.FullName,
+            SELECT r.RequestId, r.DeviceId, COALESCE(NULLIF(LTRIM(RTRIM(c.Phone)), N''), d.Model), c.FullName, r.TechnicianId, t.FullName,
                    r.Problem, r.Diagnosis, r.Status, r.CreatedAt, r.Total, r.Version, r.IsArchived
             FROM dbo.Requests r
             JOIN dbo.Devices d ON d.DeviceId = r.DeviceId
@@ -17,7 +17,7 @@ internal sealed partial class DatabaseService
             LEFT JOIN dbo.Technicians t ON t.TechnicianId = r.TechnicianId
             WHERE r.IsArchived = @archived AND (@status IS NULL OR r.Status = @status)
               AND (@search = N'' OR CONVERT(nvarchar(12),r.RequestId) = @search
-                   OR CHARINDEX(@search,d.Model) > 0 OR CHARINDEX(@search,c.FullName) > 0
+                   OR CHARINDEX(@search,c.Phone) > 0 OR CHARINDEX(@search,d.Model) > 0 OR CHARINDEX(@search,c.FullName) > 0
                    OR CHARINDEX(@search,d.SerialNumber) > 0 OR CHARINDEX(@search,r.Problem) > 0)
             ORDER BY r.CreatedAt DESC, r.RequestId DESC
             """, connection);

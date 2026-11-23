@@ -21,7 +21,7 @@ public partial class RepairWindow : Window
         _database = database;
         _original = original;
         DeviceInput.ItemsSource = devices.Select(device => new DeviceChoice(device.Id,
-            $"{device.Model} — {device.Owner} (№ {device.Id})")).ToList();
+            $"{device.Name} — {device.Owner}")).ToList();
         SetTechnicians(technicians, original?.TechnicianId);
         byte current = original?.Status ?? 0;
         StateInput.ItemsSource = Enumerable.Range(current, 3 - current)
@@ -97,7 +97,7 @@ public partial class RepairWindow : Window
             int id = await _database.AddTechnicianAsync(MasterName.Text);
             HasChanges = true;
             MasterName.Clear();
-            Message.Text = $"Мастер № {id} добавлен.";
+            Message.Text = "Мастер добавлен.";
             try
             {
                 SetTechnicians(await _database.ReadTechniciansAsync(), id);

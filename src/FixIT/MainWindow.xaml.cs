@@ -71,6 +71,12 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OpenReport(object sender, RoutedEventArgs e)
+    {
+        var report = new ReportWindow(_database) { Owner = this };
+        report.ShowDialog();
+    }
+
     private async void OpenCustomers(object sender, RoutedEventArgs e)
     {
         await RunAsync(async () =>

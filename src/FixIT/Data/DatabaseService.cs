@@ -59,7 +59,7 @@ internal sealed partial class DatabaseService(string? connectionString = null)
     {
         await using var connection = await OpenAsync();
         await using var command = new SqlCommand("""
-            SELECT d.DeviceId, d.CustomerId, c.FullName, d.Model, d.SerialNumber
+            SELECT d.DeviceId, d.CustomerId, c.FullName, d.Model, d.SerialNumber, COALESCE(NULLIF(LTRIM(RTRIM(c.Phone)), N''), d.Model)
             FROM dbo.Devices d
             JOIN dbo.Customers c ON c.CustomerId = d.CustomerId
             ORDER BY d.DeviceId DESC
@@ -68,14 +68,14 @@ internal sealed partial class DatabaseService(string? connectionString = null)
         var devices = new List<Device>();
         while (await reader.ReadAsync())
             devices.Add(new Device(reader.GetInt32(0), reader.GetInt32(1), reader.GetString(2),
-                reader.GetString(3), reader.IsDBNull(4) ? null : reader.GetString(4)));
+                reader.GetString(3), reader.IsDBNull(4) ? null : reader.GetString(4), reader.GetString(5)));
         return devices;
     }
 
     public async Task<int> AddCustomerAsync(string fullName, string phone)
     {
         fullName = InputRules.Required(fullName, "ФИО", 150);
-        phone = InputRules.Required(phone, "Телефон", 30);
+        phone = InputRules.Required(phone, "Устройство", 30);
         await using var connection = await OpenAsync();
         await using var command = new SqlCommand("""
             INSERT dbo.Customers (FullName, Phone)
@@ -109,10 +109,10 @@ internal sealed record DatabaseSummary(string Name, int Count);
 
 internal sealed record Customer(int Id, string FullName, string Phone)
 {
-    public string Label => $"{FullName} · {Phone} (№ {Id})";
+    public string Label => $"{FullName} · {Phone}";
 }
 
-internal sealed record Device(int Id, int CustomerId, string Owner, string Model, string? SerialNumber);
+internal sealed record Device(int Id, int CustomerId, string Owner, string Model, string? SerialNumber, string Name);
 
 internal sealed class InputException(string message) : Exception(message);
 
