@@ -62,8 +62,7 @@ CREATE TABLE dbo.Requests (
         (Status = 2 AND Diagnosis IS NOT NULL AND LEN(TRIM(Diagnosis)) > 0 AND ClosedAt IS NOT NULL)
         OR (Status <> 2 AND ClosedAt IS NULL)
     ),
-    CONSTRAINT CK_Requests_Dates CHECK (ClosedAt IS NULL OR ClosedAt >= CreatedAt),
-    CONSTRAINT CK_Requests_Archive CHECK (IsArchived = 0 OR Status = 2)
+    CONSTRAINT CK_Requests_Dates CHECK (ClosedAt IS NULL OR ClosedAt >= CreatedAt)
 );
 CREATE INDEX IX_Requests_Device ON dbo.Requests(DeviceId);
 CREATE INDEX IX_Requests_Status ON dbo.Requests(IsArchived, Status);

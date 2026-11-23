@@ -1,0 +1,71 @@
+<Window x:Class="FixIT.RepairWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Новая заявка" Width="620" Height="760" MinWidth="560" MinHeight="540"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14" Language="ru-RU"
+        Background="{StaticResource Canvas}" Foreground="{StaticResource Ink}" Closing="WindowClosing">
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="Message" Margin="0,12,0,10" TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                       AutomationProperties.LiveSetting="Polite"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="CancelButton" Content="Закрыть" IsCancel="True" Margin="0,0,8,0"/>
+                <Button x:Name="SaveButton" Content="Сохранить заявку" Click="SaveRepair" Style="{StaticResource PrimaryButton}"/>
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Border Style="{StaticResource Card}" Padding="20">
+                <StackPanel>
+                    <TextBlock x:Name="Heading" Text="Приём устройства в ремонт" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,20"/>
+                    <StackPanel x:Name="Fields">
+                        <Label Content="Устройство и клиент *" Target="{Binding ElementName=DeviceInput}"/>
+                        <ComboBox x:Name="DeviceInput" DisplayMemberPath="Label" SelectedValuePath="Id"
+                                  AutomationProperties.Name="Устройство и клиент"/>
+                        <Label Content="Описание неисправности *" Margin="0,14,0,0" Target="{Binding ElementName=ProblemInput}"/>
+                        <TextBox x:Name="ProblemInput" Height="75" MaxLength="1000" AcceptsReturn="True"
+                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                 AutomationProperties.Name="Описание неисправности"/>
+                        <Label Content="Сумма заказа, ₽" Margin="0,14,0,0" Target="{Binding ElementName=AmountInput}"/>
+                        <TextBox x:Name="AmountInput" Text="0" MaxLength="20" AutomationProperties.Name="Сумма заказа"/>
+                        <TextBlock Text="Сумма сохраняется как согласованная стоимость ремонта. Изменение суммы заменяет прежнюю детализацию услуг."
+                                   Margin="0,6,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="145"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,12,0">
+                                <Label Content="Мастер" Target="{Binding ElementName=TechnicianInput}"/>
+                                <ComboBox x:Name="TechnicianInput" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                          AutomationProperties.Name="Мастер"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <Label Content="Статус" Target="{Binding ElementName=StateInput}"/>
+                                <ComboBox x:Name="StateInput" DisplayMemberPath="Label" AutomationProperties.Name="Статус ремонта"/>
+                            </StackPanel>
+                        </Grid>
+                        <Expander x:Name="MasterForm" Margin="0,10,0,0" Foreground="{StaticResource Ink}">
+                            <Expander.Header>
+                                <TextBlock Text="Добавить мастера" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                            </Expander.Header>
+                            <DockPanel Margin="0,10,0,0">
+                                <Button Content="Добавить" Click="AddTechnician" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+                                <TextBox x:Name="MasterName" MaxLength="150" AutomationProperties.Name="ФИО нового мастера"/>
+                            </DockPanel>
+                        </Expander>
+                        <Label Content="Результат диагностики" Margin="0,14,0,0" Target="{Binding ElementName=DiagnosisInput}"/>
+                        <TextBox x:Name="DiagnosisInput" Height="75" MaxLength="1000" AcceptsReturn="True"
+                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                 AutomationProperties.Name="Диагностика"/>
+                    </StackPanel>
+                    <StackPanel x:Name="HistorySection" Margin="0,20,0,0" Visibility="Collapsed">
+                        <TextBlock Text="История статусов" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <DataGrid x:Name="HistoryGrid" Height="140" RowHeight="32">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Дата" Binding="{Binding ChangedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="*"/>
+                                <DataGridTextColumn Header="Статус" Binding="{Binding StatusLabel}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

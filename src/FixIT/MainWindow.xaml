@@ -1,49 +1,150 @@
 <Window x:Class="FixIT.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="FixIT — Сервисный центр" Width="940" Height="610"
-        MinWidth="700" MinHeight="470" WindowStartupLocation="CenterScreen"
-        FontFamily="Segoe UI" FontSize="14" Background="#F2F6F7" Foreground="#18343B"
-        Loaded="WindowLoaded" Language="ru-RU">
-    <DockPanel>
-        <Border DockPanel.Dock="Top" Background="#FFFFFF" Padding="28,18" BorderBrush="#D5E1E4" BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="FixIT" Foreground="#0C6D5D" FontSize="26" FontWeight="Bold"/>
-                <TextBlock Text="Сервисный центр" Margin="16,0,0,0" VerticalAlignment="Center" Foreground="#506770"/>
-            </StackPanel>
+        xmlns:local="clr-namespace:FixIT"
+        Title="FixIT — Сервисный центр" Width="1280" Height="760"
+        MinWidth="1120" MinHeight="600" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="14" Background="{StaticResource Canvas}"
+        Foreground="{StaticResource Ink}" Loaded="WindowLoaded" Language="ru-RU">
+    <Window.Resources>
+        <local:RowNumberConverter x:Key="RowNumber"/>
+        <Style x:Key="StatusBadge" TargetType="Border">
+            <Setter Property="Padding" Value="9,4"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="#213752"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="1">
+                    <Setter Property="Background" Value="#483B24"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="2">
+                    <Setter Property="Background" Value="#204236"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="205"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Background="{StaticResource Sidebar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="17,26,17,20">
+                <StackPanel>
+                    <TextBlock Text="FixIT" Foreground="{StaticResource Accent}" FontSize="30" FontWeight="Bold" Margin="10,0,0,4"/>
+                    <TextBlock Text="Сервисный центр" Foreground="{StaticResource Muted}" FontSize="12" Margin="10,0,0,32"/>
+                    <Border Background="{StaticResource Selection}" CornerRadius="8" Padding="14,11" Margin="0,0,0,18">
+                        <TextBlock Text="Заявки на ремонт" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                    </Border>
+                    <StackPanel x:Name="MainCommands">
+                        <Button Content="+  Новая заявка" AutomationProperties.Name="Новая заявка"
+                                Click="NewRepair" Style="{StaticResource PrimaryButton}" Margin="0,0,0,10"/>
+                        <Button Click="OpenCustomers" Padding="10,10">
+                            <TextBlock Text="Клиенты и устройства" TextWrapping="Wrap" TextAlignment="Center"/>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
         </Border>
-        <Grid Margin="28">
+        <Grid Grid.Column="1" Margin="24,26,24,20">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="Обзор базы данных" FontSize="28" FontWeight="SemiBold"/>
-            <TextBlock Text="Сведения из SQL Server обновляются при проверке подключения."
-                       Grid.Row="1" Margin="0,8,0,20" Foreground="#506770" TextWrapping="Wrap"/>
-            <Border Grid.Row="2" Background="White" CornerRadius="12" BorderBrush="#D5E1E4" BorderThickness="1" Padding="18">
-                <DockPanel>
-                    <TextBlock x:Name="ConnectionMessage" DockPanel.Dock="Bottom" Margin="0,14,0,0"
-                               TextWrapping="Wrap" Foreground="#506770" AutomationProperties.LiveSetting="Polite"/>
-                    <!-- Список заполняется только после успешного чтения реальной базы. -->
-                    <ItemsControl x:Name="SummaryList">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel Margin="0,0,0,12">
-                                    <TextBlock Text="{Binding Count}" DockPanel.Dock="Right" FontSize="22"
-                                               FontWeight="SemiBold" Foreground="#0C6D5D"/>
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="16"/>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,14">
+                    <StackPanel x:Name="RecordCommands" DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="OpenButton" Content="Открыть карточку" IsEnabled="False"
+                                Click="OpenRepair" Margin="0,0,8,0"/>
+                        <Button x:Name="ArchiveButton" Content="В архив" IsEnabled="False"
+                                Click="ArchiveRepair" Margin="0,0,8,0"/>
+                    </StackPanel>
+                    <TextBlock Text="Заявки на ремонт" FontSize="28" FontWeight="SemiBold"/>
                 </DockPanel>
+                <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14">
+                    <Grid x:Name="Filters">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="155"/>
+                            <ColumnDefinition Width="165"/><ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0">
+                            <Label Content="Поиск заявок" Target="{Binding ElementName=SearchInput}"/>
+                            <TextBox x:Name="SearchInput" MaxLength="150" KeyDown="SearchKeyDown"
+                                     AutomationProperties.Name="Поиск заявок"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                            <Label Content="Статус" Target="{Binding ElementName=StatusInput}"/>
+                            <ComboBox x:Name="StatusInput" DisplayMemberPath="Label" AutomationProperties.Name="Фильтр статуса"
+                                      SelectionChanged="FiltersChanged"/>
+                        </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                        <Label Content="Показывать" Target="{Binding ElementName=ArchiveInput}"/>
+                        <ComboBox x:Name="ArchiveInput" SelectedIndex="0" AutomationProperties.Name="Реестр или архив"
+                                  SelectionChanged="FiltersChanged">
+                            <ComboBoxItem Content="Текущие заявки"/>
+                            <ComboBoxItem Content="Архив"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <Button Grid.Column="3" Content="Обновить" Click="CheckConnection" VerticalAlignment="Bottom"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="1">
+                <Grid>
+                    <DataGrid x:Name="RepairsGrid" SelectionChanged="SelectionChanged" AutomationProperties.Name="Заявки"
+                              AlternationCount="2147483647" SelectionMode="Extended" SelectionUnit="FullRow">
+                        <DataGrid.Columns>
+                            <!-- Номер строки пересчитывается после обновления, фильтрации и сортировки. -->
+                            <DataGridTextColumn Header="№" Width="55" CanUserSort="False"
+                                Binding="{Binding Path=(ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=DataGridRow}, Converter={StaticResource RowNumber}}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="ToolTip" Value="{Binding Id, StringFormat=Номер заявки в базе — {0}}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Устройство" Binding="{Binding DeviceModel}" Width="*" MinWidth="150"/>
+                            <DataGridTextColumn Header="Клиент" Binding="{Binding CustomerName}" Width="*" MinWidth="145"/>
+                            <DataGridTemplateColumn Header="Статус" Width="142" SortMemberPath="Status">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource StatusBadge}" HorizontalAlignment="Stretch" Padding="2">
+                                            <ComboBox ItemsSource="{Binding StatusChoices, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                      SelectedValue="{Binding Status, Mode=OneWay}"
+                                                      SelectionChanged="RepairStatusChanged"
+                                                      AutomationProperties.Name="Изменить статус заявки"
+                                                      MinHeight="30" FontSize="12" Padding="3">
+                                                <ComboBox.Style>
+                                                    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Archived}" Value="True">
+                                                                <Setter Property="IsEnabled" Value="False"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ComboBox.Style>
+                                            </ComboBox>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Мастер" Binding="{Binding TechnicianName, TargetNullValue=—}" Width="*" MinWidth="125"/>
+                            <DataGridTextColumn Header="Принята" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy}" Width="110"/>
+                            <DataGridTextColumn Header="Сумма, ₽" Binding="{Binding Total, StringFormat=N2}" Width="110"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock Text="Заявки не найдены" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Измените условия поиска или создайте новую заявку." Foreground="{StaticResource Muted}"
+                                   Margin="0,7,0,0"/>
+                    </StackPanel>
+                </Grid>
             </Border>
-            <Button x:Name="CheckButton" Grid.Row="3" Content="Проверить подключение"
-                    Click="CheckConnection" HorizontalAlignment="Right" Margin="0,18,0,0"
-                    Padding="18,10" Background="#0C6D5D" Foreground="White" BorderThickness="0"
-                    FontWeight="SemiBold"/>
+            <TextBlock x:Name="ConnectionMessage" Grid.Row="2" Foreground="{StaticResource Muted}"
+                       TextWrapping="Wrap" Margin="2,12,0,0" AutomationProperties.LiveSetting="Polite"/>
         </Grid>
-    </DockPanel>
+    </Grid>
 </Window>
